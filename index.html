@@ -343,6 +343,19 @@
 
     .product-summary strong { color: var(--gold-300); }
 
+    .excise-note {
+      font-size: 0.88rem;
+      color: #fbbf24;
+      margin-bottom: 1.25rem;
+      padding: 0.65rem 1rem;
+      background: rgba(251, 191, 36, 0.08);
+      border-radius: 4px;
+      border-left: 3px solid #fbbf24;
+      display: none;
+    }
+
+    .excise-note.visible { display: block; }
+
     .table-scroll {
       overflow-x: auto;
       margin-bottom: 1.5rem;
@@ -689,6 +702,12 @@
 
       .product-summary strong { color: #0f2347; }
 
+      .excise-note {
+        color: #92400e;
+        background: #fffbeb;
+        border-left-color: #d97706;
+      }
+
       .comparison-table th {
         color: #0f2347;
         background: #eee;
@@ -806,6 +825,7 @@
       <h2>EAEU Country Comparison</h2>
       <div id="printArea">
         <div class="product-summary" id="productSummary"></div>
+        <div class="excise-note" id="exciseNote">⚠ Excise tax applies separately (~100 KGS/liter in Kyrgyzstan)</div>
 
         <div class="table-scroll">
           <table class="comparison-table" aria-label="EAEU country comparison">
@@ -928,6 +948,15 @@
         { name: 'Natural honey', hs: '040900', category: 'food', keywords: ['honey', 'sweetener'] },
         { name: 'Dried pasta', hs: '190219', category: 'food', keywords: ['pasta', 'noodles', 'macaroni'] },
         { name: 'Bottled mineral water', hs: '220110', category: 'food', keywords: ['water', 'beverage'] },
+        { name: 'Baijiu / Chinese spirits', hs: '220860', category: 'food', keywords: ['baijiu', 'chinese spirits', 'liquor', 'spirits'] },
+        { name: 'Vodka', hs: '220860', category: 'food', keywords: ['vodka', 'spirits', 'liquor'] },
+        { name: 'Wine', hs: '220421', category: 'food', keywords: ['wine', 'alcohol', 'beverage'] },
+        { name: 'Beer', hs: '220300', category: 'food', keywords: ['beer', 'lager', 'ale'] },
+        { name: 'Whiskey / Whisky', hs: '220830', category: 'food', keywords: ['whiskey', 'whisky', 'bourbon', 'scotch', 'spirits'] },
+        { name: 'Brandy / Cognac', hs: '220820', category: 'food', keywords: ['brandy', 'cognac', 'spirits', 'liquor'] },
+        { name: 'Rice wine / Sake', hs: '220860', category: 'food', keywords: ['sake', 'rice wine', 'mirin', 'spirits'] },
+        { name: 'Energy drinks', hs: '220299', category: 'food', keywords: ['energy drink', 'red bull', 'monster', 'beverage'] },
+        { name: 'Fruit juice', hs: '200980', category: 'food', keywords: ['juice', 'fruit', 'beverage', 'drink'] },
         { name: 'Canned mixed vegetables', hs: '200599', category: 'food', keywords: ['canned', 'vegetables'] },
         { name: 'Fresh apples', hs: '080810', category: 'food', keywords: ['apple', 'fruit', 'produce'] },
         { name: 'Beef (frozen)', hs: '020230', category: 'food', keywords: ['beef', 'meat', 'cattle'] },
@@ -1170,7 +1199,14 @@
         return Math.max(0, base + mod);
       }
 
+      const SPIRITS_DUTY_RATE = 25;
+
+      function isSpiritsAlcohol(hsCode, category) {
+        return category === 'food' && hsCode.startsWith('2208');
+      }
+
       function hsCodeAdjustment(hsCode, category) {
+        if (isSpiritsAlcohol(hsCode, category)) return 0;
         const chapter = parseInt(hsCode.slice(0, 2), 10);
         if (isNaN(chapter)) return 0;
         if (chapter >= 1 && chapter <= 24 && category === 'food') return -2;
@@ -1180,8 +1216,13 @@
       }
 
       function computeForCountry(countryId, category, cargoValue, cargoWeight, hsCode) {
-        let dutyRate = getDutyRate(category, countryId) + hsCodeAdjustment(hsCode, category);
-        dutyRate = Math.max(0, Math.min(30, dutyRate));
+        let dutyRate;
+        if (isSpiritsAlcohol(hsCode, category)) {
+          dutyRate = SPIRITS_DUTY_RATE;
+        } else {
+          dutyRate = getDutyRate(category, countryId) + hsCodeAdjustment(hsCode, category);
+          dutyRate = Math.max(0, Math.min(30, dutyRate));
+        }
         const dutyAmount = cargoValue * (dutyRate / 100);
         const vatBase = cargoValue + dutyAmount;
         const vatRate = VAT_RATE[countryId];
@@ -1262,6 +1303,13 @@
           ' · ' + escapeHtml(CATEGORY_LABELS[category]) + ' · ' +
           formatUSD(cargoValue) + ' · ' + cargoWeight.toLocaleString('en-US') + ' kg';
 
+        const exciseNote = document.getElementById('exciseNote');
+        if (isSpiritsAlcohol(hsCode, category)) {
+          exciseNote.classList.add('visible');
+        } else {
+          exciseNote.classList.remove('visible');
+        }
+
         document.getElementById('bestCountry').textContent =
           'Best entry point: ' + rec.best.countryName + ' — ' + formatUSD(rec.best.totalLanded) + ' total landed cost';
 
@@ -1332,6 +1380,7 @@
         document.getElementById('comparisonBody').innerHTML = '';
         document.getElementById('bestCountry').textContent = '—';
         document.getElementById('recommendationText').textContent = '—';
+        document.getElementById('exciseNote').classList.remove('visible');
         setProgressStep(0);
         document.getElementById('formCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
