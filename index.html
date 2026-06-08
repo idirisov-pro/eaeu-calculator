@@ -11,6 +11,7 @@
       --navy-700: #16325c;
       --navy-600: #1e4078;
       --gold-500: #c9a227;
+      --gold-600: #a8861f;
       --gold-400: #d4b84a;
       --gold-300: #e8d078;
       --text-primary: #f0f4f8;
@@ -19,6 +20,7 @@
       --card-bg: rgba(15, 35, 71, 0.85);
       --success: #34d399;
       --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      --error: #f87171;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -37,24 +39,34 @@
       padding: 2rem 1.25rem 3rem;
     }
 
+    /* Staggered entrance animation */
+    @keyframes fadeUpIn {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-in {
+      opacity: 0;
+      animation: fadeUpIn 0.55s ease forwards;
+    }
+
+    .animate-in:nth-child(1) { animation-delay: 0s; }
+    .animate-in:nth-child(2) { animation-delay: 0.1s; }
+    .animate-in:nth-child(3) { animation-delay: 0.2s; }
+    .animate-in:nth-child(4) { animation-delay: 0.3s; }
+    .animate-in:nth-child(5) { animation-delay: 0.4s; }
+
     header {
       text-align: center;
       margin-bottom: 1.75rem;
       padding-bottom: 1.5rem;
       border-bottom: 2px solid var(--gold-500);
-    }
-
-    header .badge {
-      display: inline-block;
-      font-size: 0.7rem;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      color: var(--navy-900);
-      background: var(--gold-500);
-      padding: 0.35rem 0.85rem;
-      border-radius: 2px;
-      font-weight: 700;
-      margin-bottom: 0.75rem;
     }
 
     header h1 {
@@ -99,6 +111,7 @@
       height: 2px;
       background: var(--navy-600);
       z-index: 0;
+      transition: background 0.3s;
     }
 
     .progress-step.done:not(:last-child)::after,
@@ -121,7 +134,7 @@
       position: relative;
       z-index: 1;
       margin-bottom: 0.5rem;
-      transition: all 0.25s;
+      transition: all 0.3s;
     }
 
     .progress-step.active .step-circle {
@@ -144,6 +157,7 @@
       color: var(--text-muted);
       line-height: 1.3;
       padding: 0 0.25rem;
+      transition: color 0.3s;
     }
 
     .progress-step.active .step-label,
@@ -199,17 +213,52 @@
       border-radius: 4px;
       background: var(--navy-900);
       color: var(--text-primary);
-      transition: border-color 0.2s, box-shadow 0.2s;
+      transition: border-color 0.25s, box-shadow 0.25s, transform 0.2s;
+    }
+
+    .form-group input:hover:not([readonly]),
+    .form-group select:hover {
+      border-color: rgba(201, 162, 39, 0.55);
     }
 
     .form-group input:focus,
     .form-group select:focus {
       outline: none;
       border-color: var(--gold-500);
-      box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.2);
+      box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.25), 0 0 12px rgba(201, 162, 39, 0.15);
     }
 
-    .form-group input.error { border-color: #f87171; }
+    .form-group input.error,
+    .form-group select.error {
+      border-color: var(--error);
+      box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.2);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      15% { transform: translateX(-6px); }
+      30% { transform: translateX(6px); }
+      45% { transform: translateX(-5px); }
+      60% { transform: translateX(5px); }
+      75% { transform: translateX(-3px); }
+      90% { transform: translateX(3px); }
+    }
+
+    .form-group input.shake,
+    .form-group select.shake {
+      animation: shake 0.45s ease;
+    }
+
+    .field-error {
+      display: none;
+      font-size: 0.78rem;
+      color: var(--error);
+      margin-top: 0.35rem;
+    }
+
+    .field-error.visible {
+      display: block;
+    }
 
     .form-row {
       display: grid;
@@ -227,38 +276,59 @@
       margin-top: 0.25rem;
     }
 
+    /* Shared 3D button styles */
+    .btn {
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-radius: 4px;
+      cursor: pointer;
+      border: none;
+      border-bottom: 3px solid var(--gold-600);
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25), 0 6px 16px rgba(0, 0, 0, 0.2);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-bottom-width 0.12s ease, margin-top 0.12s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.22), 0 10px 22px rgba(0, 0, 0, 0.28);
+    }
+
+    .btn:active {
+      transform: scale(0.97) translateY(1px);
+      border-bottom-width: 1px;
+      margin-top: 2px;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(0, 0, 0, 0.15);
+    }
+
     .btn-calc {
       width: 100%;
       margin-top: 0.5rem;
       padding: 0.9rem 1.5rem;
       font-size: 1rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
       color: var(--navy-900);
       background: linear-gradient(180deg, var(--gold-400) 0%, var(--gold-500) 100%);
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-      transition: transform 0.15s, box-shadow 0.15s;
-      box-shadow: 0 4px 14px rgba(201, 162, 39, 0.35);
     }
 
     .btn-calc:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 20px rgba(201, 162, 39, 0.45);
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.22), 0 10px 24px rgba(201, 162, 39, 0.35);
     }
 
-    .results-section { display: none; }
-    .results-section.visible { display: block; }
+    /* Results card — hidden until calculate */
+    #resultsCard {
+      display: none;
+      opacity: 0;
+    }
 
-    .results-placeholder {
-      color: var(--text-muted);
-      font-size: 0.9rem;
-      text-align: center;
-      padding: 2.5rem 1rem;
-      border: 1px dashed var(--border);
-      border-radius: 4px;
+    #resultsCard.visible {
+      display: block;
+      animation: resultsFadeIn 0.6s ease forwards;
+    }
+
+    @keyframes resultsFadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .product-summary {
@@ -305,6 +375,19 @@
     }
 
     .comparison-table td.num { text-align: right; white-space: nowrap; }
+
+    .comparison-table tbody tr {
+      opacity: 0;
+      transform: translateX(-8px);
+      animation: rowSlideIn 0.4s ease forwards;
+    }
+
+    @keyframes rowSlideIn {
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
 
     .comparison-table tr.best-row {
       background: rgba(201, 162, 39, 0.12);
@@ -371,6 +454,72 @@
       max-width: none;
     }
 
+    /* Expert guidance CTA */
+    .expert-cta {
+      background: linear-gradient(135deg, rgba(201, 162, 39, 0.12) 0%, rgba(15, 35, 71, 0.9) 100%);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem 1.75rem;
+      margin-bottom: 1.5rem;
+      text-align: center;
+    }
+
+    .expert-cta h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--gold-300);
+      margin-bottom: 0.4rem;
+    }
+
+    .expert-cta p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 1.1rem;
+    }
+
+    .expert-cta-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: center;
+    }
+
+    .btn-whatsapp {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.35rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      color: #fff;
+      background: linear-gradient(180deg, #25d366 0%, #128c7e 100%);
+      border-bottom-color: #0d6b5f;
+    }
+
+    .btn-whatsapp:hover {
+      color: #fff;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.22), 0 10px 22px rgba(37, 211, 102, 0.3);
+    }
+
+    .btn-linkedin {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.35rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      color: #fff;
+      background: linear-gradient(180deg, #0a66c2 0%, #004182 100%);
+      border-bottom-color: #003366;
+    }
+
+    .btn-linkedin:hover {
+      color: #fff;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.22), 0 10px 22px rgba(10, 102, 194, 0.3);
+    }
+
     .results-actions {
       display: flex;
       flex-wrap: wrap;
@@ -385,51 +534,37 @@
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      border-radius: 4px;
-      cursor: pointer;
-      transition: all 0.15s;
     }
 
     .btn-pdf {
       color: var(--navy-900);
       background: linear-gradient(180deg, var(--gold-400) 0%, var(--gold-500) 100%);
-      border: none;
-      box-shadow: 0 2px 10px rgba(201, 162, 39, 0.3);
     }
 
     .btn-pdf:hover {
-      box-shadow: 0 4px 14px rgba(201, 162, 39, 0.45);
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.22), 0 10px 24px rgba(201, 162, 39, 0.35);
     }
 
     .btn-reset {
       color: var(--gold-300);
       background: transparent;
       border: 1px solid var(--gold-500);
+      border-bottom: 3px solid var(--gold-600);
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.2), 0 4px 12px rgba(0, 0, 0, 0.15);
     }
 
     .btn-reset:hover {
       background: rgba(201, 162, 39, 0.1);
     }
 
-    .disclaimer {
-      text-align: center;
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      font-style: italic;
-      margin: 1.5rem 0 0.5rem;
-      padding: 0.75rem 1rem;
-      border-top: 1px solid rgba(148, 163, 184, 0.15);
-    }
-
     footer {
       text-align: center;
-      margin-top: 1rem;
+      margin-top: 1.5rem;
       padding-top: 1rem;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       color: var(--text-muted);
+      border-top: 1px solid rgba(148, 163, 184, 0.15);
     }
-
-    footer strong { color: var(--gold-400); }
 
     .search-wrap { position: relative; }
 
@@ -523,12 +658,11 @@
 
       .page-wrap { max-width: 100%; padding: 0.5in; }
 
-      header .badge,
       .progress-steps,
       #formCard,
-      .results-placeholder,
       .results-actions,
-      .disclaimer { display: none !important; }
+      .expert-cta,
+      footer { display: none !important; }
 
       header {
         border-bottom-color: #c9a227;
@@ -560,6 +694,12 @@
         background: #eee;
       }
 
+      .comparison-table tbody tr {
+        opacity: 1;
+        transform: none;
+        animation: none;
+      }
+
       .comparison-table tr.best-row {
         background: #fff8e6;
       }
@@ -581,22 +721,22 @@
 
       .recommendation p { color: #222; }
 
-      footer { color: #555; }
-      footer strong { color: #0f2347; }
-
-      .results-section { display: block !important; }
+      #resultsCard {
+        display: block !important;
+        opacity: 1 !important;
+        animation: none !important;
+      }
     }
   </style>
 </head>
 <body>
   <div class="page-wrap">
-    <header>
-      <span class="badge">EAEU Customs Union</span>
+    <header class="animate-in">
       <h1>Market Entry Cost Calculator</h1>
       <p>Compare import duties, VAT, logistics, and total landed cost across all five EAEU member states for Chinese exports.</p>
     </header>
 
-    <nav class="progress-steps" aria-label="Calculator progress">
+    <nav class="progress-steps animate-in" aria-label="Calculator progress">
       <div class="progress-step active" id="step1" data-step="1">
         <div class="step-circle">1</div>
         <div class="step-label">Select Product</div>
@@ -611,14 +751,15 @@
       </div>
     </nav>
 
-    <section class="card" id="formCard">
+    <section class="card animate-in" id="formCard">
       <h2>Shipment Details</h2>
       <form id="calcForm" novalidate>
         <div class="form-group search-wrap">
           <label for="productSearch">Search Product</label>
-          <input type="text" id="productSearch" name="productSearch" autocomplete="off" required
+          <input type="text" id="productSearch" name="productSearch" autocomplete="off"
             placeholder="e.g. solar panels, leather shoes, frozen chicken…">
           <div id="productDropdown" class="product-dropdown" role="listbox" aria-label="Product suggestions"></div>
+          <span class="field-error" id="productSearchError">This field is required</span>
           <p class="hint">Type at least 2 characters, then select a product — name, HS code, and category auto-fill</p>
         </div>
 
@@ -626,11 +767,11 @@
           <div class="form-group">
             <label for="hsCode">HS Code</label>
             <input type="text" id="hsCode" name="hsCode" readonly
-              placeholder="Auto-filled after product selection" required>
+              placeholder="Auto-filled after product selection">
           </div>
           <div class="form-group">
             <label for="category">Product Category</label>
-            <select id="category" name="category" required>
+            <select id="category" name="category">
               <option value="">Select category…</option>
               <option value="food">Food &amp; Agriculture</option>
               <option value="electronics">Electronics</option>
@@ -643,17 +784,19 @@
           </div>
           <div class="form-group">
             <label for="cargoValue">Cargo Value (USD)</label>
-            <input type="number" id="cargoValue" name="cargoValue" min="1" step="0.01" placeholder="e.g. 50,000" required>
+            <input type="number" id="cargoValue" name="cargoValue" min="1" step="0.01" placeholder="e.g. 50,000">
+            <span class="field-error" id="cargoValueError">This field is required</span>
           </div>
         </div>
 
         <div class="form-row" style="grid-template-columns: 1fr 1fr;">
           <div class="form-group">
             <label for="cargoWeight">Cargo Weight (kg)</label>
-            <input type="number" id="cargoWeight" name="cargoWeight" min="1" step="0.1" placeholder="e.g. 12,000" required>
+            <input type="number" id="cargoWeight" name="cargoWeight" min="1" step="0.1" placeholder="e.g. 12,000">
+            <span class="field-error" id="cargoWeightError">This field is required</span>
           </div>
           <div class="form-group" style="display:flex;align-items:flex-end;">
-            <button type="submit" class="btn-calc" style="margin-top:0;">Calculate Landed Cost</button>
+            <button type="submit" class="btn btn-calc" style="margin-top:0;">Calculate Landed Cost</button>
           </div>
         </div>
       </form>
@@ -661,50 +804,56 @@
 
     <section class="card" id="resultsCard">
       <h2>EAEU Country Comparison</h2>
-      <div id="resultsPlaceholder" class="results-placeholder">
-        Complete steps 1 and 2, then calculate to compare all five EAEU entry points side by side.
+      <div id="printArea">
+        <div class="product-summary" id="productSummary"></div>
+
+        <div class="table-scroll">
+          <table class="comparison-table" aria-label="EAEU country comparison">
+            <thead>
+              <tr>
+                <th>Country</th>
+                <th>Import Duty %</th>
+                <th>Duty Amount</th>
+                <th>VAT Amount</th>
+                <th>Logistics</th>
+                <th>Total Landed Cost</th>
+                <th>Recommendation</th>
+              </tr>
+            </thead>
+            <tbody id="comparisonBody"></tbody>
+          </table>
+        </div>
+
+        <div class="expert-cta no-print">
+          <h3>Need Expert Guidance?</h3>
+          <p>Get precise customs planning for your shipment</p>
+          <div class="expert-cta-actions">
+            <a href="https://wa.me/996700650927" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.435 9.884-9.884 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+              WhatsApp
+            </a>
+            <a href="https://www.linkedin.com/in/almaz-idirisov-bb85a84" target="_blank" rel="noopener noreferrer" class="btn btn-linkedin">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+              LinkedIn
+            </a>
+          </div>
+        </div>
+
+        <div class="recommendation">
+          <h3>Strategic Recommendation</h3>
+          <div class="best-country" id="bestCountry">—</div>
+          <p id="recommendationText">—</p>
+        </div>
       </div>
-      <div id="resultsSection" class="results-section">
-        <div id="printArea">
-          <div class="product-summary" id="productSummary"></div>
 
-          <div class="table-scroll">
-            <table class="comparison-table" aria-label="EAEU country comparison">
-              <thead>
-                <tr>
-                  <th>Country</th>
-                  <th>Import Duty %</th>
-                  <th>Duty Amount</th>
-                  <th>VAT Amount</th>
-                  <th>Logistics</th>
-                  <th>Total Landed Cost</th>
-                  <th>Recommendation</th>
-                </tr>
-              </thead>
-              <tbody id="comparisonBody"></tbody>
-            </table>
-          </div>
-
-          <div class="recommendation">
-            <h3>Strategic Recommendation</h3>
-            <div class="best-country" id="bestCountry">—</div>
-            <p id="recommendationText">—</p>
-          </div>
-        </div>
-
-        <div class="results-actions no-print">
-          <button type="button" class="btn-secondary btn-pdf" id="btnExportPdf">Export PDF</button>
-          <button type="button" class="btn-secondary btn-reset" id="btnCalculateAgain">Calculate Again</button>
-        </div>
+      <div class="results-actions no-print">
+        <button type="button" class="btn btn-secondary btn-pdf" id="btnExportPdf">Export PDF</button>
+        <button type="button" class="btn btn-secondary btn-reset" id="btnCalculateAgain">Calculate Again</button>
       </div>
     </section>
 
-    <p class="disclaimer">
-      Estimates based on standard EAEU CET rates. Consult Almaz Idirisov for precise customs planning.
-    </p>
-
-    <footer>
-      Powered by <strong>Almaz Idirisov Consulting</strong> | EAEU Market Entry Specialist
+    <footer class="animate-in">
+      © 2026 Almaz Idirisov Consulting | EAEU Market Entry Specialist | Bishkek, Kyrgyzstan
     </footer>
   </div>
 
@@ -837,13 +986,18 @@
       const productDropdown = document.getElementById('productDropdown');
       const cargoValueInput = document.getElementById('cargoValue');
       const cargoWeightInput = document.getElementById('cargoWeight');
-      const resultsPlaceholder = document.getElementById('resultsPlaceholder');
-      const resultsSection = document.getElementById('resultsSection');
+      const resultsCard = document.getElementById('resultsCard');
       const stepEls = [
         document.getElementById('step1'),
         document.getElementById('step2'),
         document.getElementById('step3')
       ];
+
+      const fieldErrors = {
+        productSearch: document.getElementById('productSearchError'),
+        cargoValue: document.getElementById('cargoValueError'),
+        cargoWeight: document.getElementById('cargoWeightError')
+      };
 
       let productSelected = false;
       let lastResults = null;
@@ -856,16 +1010,47 @@
         });
       }
 
+      function cargoFieldsFilled() {
+        const value = cargoValueInput.value.trim();
+        const weight = cargoWeightInput.value.trim();
+        return value !== '' && parseFloat(value) > 0 && weight !== '' && parseFloat(weight) > 0;
+      }
+
       function updateProgressFromForm() {
         if (lastResults) {
+          setProgressStep(2);
+          stepEls.forEach(function (el) { el.classList.add('done'); });
+          stepEls[2].classList.add('active');
+          return;
+        }
+        if (cargoFieldsFilled() && productSelected) {
           setProgressStep(2);
           return;
         }
         if (productSelected) {
           setProgressStep(1);
-        } else {
-          setProgressStep(0);
+          return;
         }
+        setProgressStep(0);
+      }
+
+      function clearFieldError(input, errorKey) {
+        input.classList.remove('error', 'shake');
+        if (fieldErrors[errorKey]) fieldErrors[errorKey].classList.remove('visible');
+      }
+
+      function showFieldError(input, errorKey) {
+        input.classList.add('error');
+        input.classList.remove('shake');
+        void input.offsetWidth;
+        input.classList.add('shake');
+        if (fieldErrors[errorKey]) fieldErrors[errorKey].classList.add('visible');
+      }
+
+      function clearAllFieldErrors() {
+        clearFieldError(productSearch, 'productSearch');
+        clearFieldError(cargoValueInput, 'cargoValue');
+        clearFieldError(cargoWeightInput, 'cargoWeight');
       }
 
       function normalizeSearch(s) { return s.toLowerCase().trim(); }
@@ -895,7 +1080,7 @@
         hsInput.value = product.hs;
         hsInput.classList.add('autofilled');
         hsInput.classList.remove('error');
-        productSearch.classList.remove('error');
+        clearFieldError(productSearch, 'productSearch');
         categorySelect.value = product.category;
         categorySelect.classList.add('autofilled');
         closeDropdown();
@@ -937,9 +1122,11 @@
           hsInput.value = '';
           categorySelect.value = '';
         }
+        if (productSelected || q.trim()) clearFieldError(productSearch, 'productSearch');
         if (q.length < 2) {
           closeDropdown();
           if (!productSelected && hsInput.value) clearProductSelection();
+          updateProgressFromForm();
           return;
         }
         renderDropdown(searchProducts(q));
@@ -950,6 +1137,16 @@
         if (this.value.length >= 2) renderDropdown(searchProducts(this.value));
       });
 
+      cargoValueInput.addEventListener('input', function () {
+        if (this.value.trim()) clearFieldError(cargoValueInput, 'cargoValue');
+        updateProgressFromForm();
+      });
+
+      cargoWeightInput.addEventListener('input', function () {
+        if (this.value.trim()) clearFieldError(cargoWeightInput, 'cargoWeight');
+        updateProgressFromForm();
+      });
+
       document.addEventListener('click', function (e) {
         if (!e.target.closest('.search-wrap')) closeDropdown();
       });
@@ -957,9 +1154,6 @@
       productSearch.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') closeDropdown();
       });
-
-      cargoValueInput.addEventListener('input', updateProgressFromForm);
-      cargoWeightInput.addEventListener('input', updateProgressFromForm);
 
       function formatUSD(n) {
         return new Intl.NumberFormat('en-US', {
@@ -1020,15 +1214,48 @@
         return { best, text };
       }
 
+      function validateForm() {
+        clearAllFieldErrors();
+        let valid = true;
+        let firstInvalid = null;
+
+        const productName = productSearch.value.trim();
+        if (!productName || !productSelected) {
+          showFieldError(productSearch, 'productSearch');
+          valid = false;
+          firstInvalid = productSearch;
+        }
+
+        const cargoValue = cargoValueInput.value.trim();
+        if (!cargoValue || !(parseFloat(cargoValue) > 0)) {
+          showFieldError(cargoValueInput, 'cargoValue');
+          valid = false;
+          if (!firstInvalid) firstInvalid = cargoValueInput;
+        }
+
+        const cargoWeight = cargoWeightInput.value.trim();
+        if (!cargoWeight || !(parseFloat(cargoWeight) > 0)) {
+          showFieldError(cargoWeightInput, 'cargoWeight');
+          valid = false;
+          if (!firstInvalid) firstInvalid = cargoWeightInput;
+        }
+
+        if (!valid && firstInvalid) firstInvalid.focus();
+        updateProgressFromForm();
+        return valid;
+      }
+
       function renderResults(productName, hsCode, category, cargoValue, cargoWeight, comparisons, rec) {
         lastResults = { productName, hsCode, category, cargoValue, cargoWeight, comparisons, rec };
         const minTotal = Math.min.apply(null, comparisons.map(c => c.totalLanded));
 
-        resultsPlaceholder.style.display = 'none';
-        resultsSection.classList.add('visible');
+        resultsCard.classList.remove('visible');
+        void resultsCard.offsetWidth;
+        resultsCard.classList.add('visible');
+
         setProgressStep(2);
-        stepEls[0].classList.add('done');
-        stepEls[1].classList.add('done');
+        stepEls.forEach(function (el) { el.classList.add('done'); });
+        stepEls[2].classList.add('active');
 
         document.getElementById('productSummary').innerHTML =
           '<strong>' + escapeHtml(productName) + '</strong> · HS ' + escapeHtml(hsCode) +
@@ -1043,10 +1270,11 @@
         const tbody = document.getElementById('comparisonBody');
         tbody.innerHTML = '';
 
-        comparisons.forEach(function (row) {
+        comparisons.forEach(function (row, index) {
           const isBest = row.totalLanded === minTotal;
           const tr = document.createElement('tr');
           if (isBest) tr.className = 'best-row';
+          tr.style.animationDelay = (index * 0.08) + 's';
           const badge = isBest
             ? '<span class="badge-best">BEST ENTRY POINT</span>'
             : '<span class="badge-none">—</span>';
@@ -1061,33 +1289,20 @@
           tbody.appendChild(tr);
         });
 
-        document.getElementById('resultsCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setTimeout(function () {
+          resultsCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 100);
       }
 
       form.addEventListener('submit', function (e) {
         e.preventDefault();
+        if (!validateForm()) return;
+
         const productName = productSearch.value.trim();
         const hsCode = hsInput.value.trim();
         const category = categorySelect.value;
         const cargoValue = parseFloat(cargoValueInput.value);
         const cargoWeight = parseFloat(cargoWeightInput.value);
-
-        hsInput.classList.remove('error');
-        if (!productName || !category) return;
-        if (hsCode.length !== 6 || !productSelected) {
-          hsInput.classList.add('error');
-          productSearch.classList.add('error');
-          productSearch.focus();
-          closeDropdown();
-          setProgressStep(0);
-          return;
-        }
-        productSearch.classList.remove('error');
-        if (!(cargoValue > 0) || !(cargoWeight > 0)) {
-          setProgressStep(1);
-          cargoValueInput.focus();
-          return;
-        }
 
         const comparisons = COUNTRIES.map(function (c) {
           return computeForCountry(c.id, category, cargoValue, cargoWeight, hsCode);
@@ -1110,11 +1325,10 @@
         lastResults = null;
         hsInput.classList.remove('autofilled', 'error');
         categorySelect.classList.remove('autofilled');
-        productSearch.classList.remove('error');
+        clearAllFieldErrors();
         delete hsInput.dataset.lastName;
         closeDropdown();
-        resultsSection.classList.remove('visible');
-        resultsPlaceholder.style.display = 'block';
+        resultsCard.classList.remove('visible');
         document.getElementById('comparisonBody').innerHTML = '';
         document.getElementById('bestCountry').textContent = '—';
         document.getElementById('recommendationText').textContent = '—';
