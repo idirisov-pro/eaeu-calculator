@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EAEU Market Entry Calculator</title>
+  <style>
+    :root {
+      --navy-900: #0a1628;
+      --navy-800: #0f2347;
+      --navy-700: #16325c;
+      --navy-600: #1e4078;
+      --gold-500: #c9a227;
+      --gold-400: #d4b84a;
+      --gold-300: #e8d078;
+      --text-primary: #f0f4f8;
+      --text-muted: #94a3b8;
+      --border: rgba(201, 162, 39, 0.35);
+      --card-bg: rgba(15, 35, 71, 0.85);
+      --success: #34d399;
+      --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(145deg, var(--navy-900) 0%, var(--navy-800) 45%, #0d1f3a 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .page-wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 3rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 1.75rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 2px solid var(--gold-500);
+    }
+
+    header .badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--navy-900);
+      background: var(--gold-500);
+      padding: 0.35rem 0.85rem;
+      border-radius: 2px;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+    }
+
+    header h1 {
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      font-weight: 700;
+      color: var(--gold-300);
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+      font-size: 0.95rem;
+      max-width: 620px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Progress steps */
+    .progress-steps {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 0;
+      margin-bottom: 2rem;
+      padding: 0 0.5rem;
+    }
+
+    .progress-step {
+      flex: 1;
+      max-width: 220px;
+      text-align: center;
+      position: relative;
+    }
+
+    .progress-step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 18px;
+      left: calc(50% + 22px);
+      width: calc(100% - 44px);
+      height: 2px;
+      background: var(--navy-600);
+      z-index: 0;
+    }
+
+    .progress-step.done:not(:last-child)::after,
+    .progress-step.active:not(:last-child)::after {
+      background: var(--gold-500);
+    }
+
+    .step-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid var(--navy-600);
+      background: var(--navy-800);
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+      margin-bottom: 0.5rem;
+      transition: all 0.25s;
+    }
+
+    .progress-step.active .step-circle {
+      border-color: var(--gold-500);
+      background: var(--gold-500);
+      color: var(--navy-900);
+      box-shadow: 0 0 12px rgba(201, 162, 39, 0.5);
+    }
+
+    .progress-step.done .step-circle {
+      border-color: var(--gold-500);
+      background: rgba(201, 162, 39, 0.2);
+      color: var(--gold-300);
+    }
+
+    .step-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      line-height: 1.3;
+      padding: 0 0.25rem;
+    }
+
+    .progress-step.active .step-label,
+    .progress-step.done .step-label {
+      color: var(--gold-300);
+      font-weight: 600;
+    }
+
+    @media (max-width: 520px) {
+      .step-label { font-size: 0.62rem; }
+      .progress-step:not(:last-child)::after { top: 16px; }
+      .step-circle { width: 32px; height: 32px; font-size: 0.8rem; }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.5rem;
+    }
+
+    .card h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--gold-400);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .form-group { margin-bottom: 1rem; }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.95rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--navy-900);
+      color: var(--text-primary);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: var(--gold-500);
+      box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.2);
+    }
+
+    .form-group input.error { border-color: #f87171; }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 768px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+
+    .hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    .btn-calc {
+      width: 100%;
+      margin-top: 0.5rem;
+      padding: 0.9rem 1.5rem;
+      font-size: 1rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--navy-900);
+      background: linear-gradient(180deg, var(--gold-400) 0%, var(--gold-500) 100%);
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 4px 14px rgba(201, 162, 39, 0.35);
+    }
+
+    .btn-calc:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(201, 162, 39, 0.45);
+    }
+
+    .results-section { display: none; }
+    .results-section.visible { display: block; }
+
+    .results-placeholder {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      text-align: center;
+      padding: 2.5rem 1rem;
+      border: 1px dashed var(--border);
+      border-radius: 4px;
+    }
+
+    .product-summary {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+      padding: 0.75rem 1rem;
+      background: rgba(10, 22, 40, 0.5);
+      border-radius: 4px;
+      border-left: 3px solid var(--gold-500);
+    }
+
+    .product-summary strong { color: var(--gold-300); }
+
+    .table-scroll {
+      overflow-x: auto;
+      margin-bottom: 1.5rem;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .comparison-table {
+      width: 100%;
+      min-width: 880px;
+      font-size: 0.82rem;
+      border-collapse: collapse;
+    }
+
+    .comparison-table th,
+    .comparison-table td {
+      padding: 0.65rem 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+      vertical-align: middle;
+    }
+
+    .comparison-table th {
+      color: var(--gold-400);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-size: 0.72rem;
+      background: rgba(10, 22, 40, 0.6);
+      white-space: nowrap;
+    }
+
+    .comparison-table td.num { text-align: right; white-space: nowrap; }
+
+    .comparison-table tr.best-row {
+      background: rgba(201, 162, 39, 0.12);
+    }
+
+    .comparison-table tr.best-row td {
+      color: var(--gold-300);
+      font-weight: 600;
+      border-bottom-color: rgba(201, 162, 39, 0.35);
+    }
+
+    .comparison-table tr.best-row td:first-child {
+      color: var(--gold-300);
+    }
+
+    .badge-best {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--navy-900);
+      background: linear-gradient(180deg, var(--gold-400), var(--gold-500));
+      padding: 0.3rem 0.55rem;
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+
+    .badge-none {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+    }
+
+    .recommendation {
+      background: rgba(201, 162, 39, 0.08);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--gold-500);
+      padding: 1.25rem 1.35rem;
+      border-radius: 0 6px 6px 0;
+      margin-bottom: 1.5rem;
+      overflow: visible;
+    }
+
+    .recommendation h3 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold-400);
+      margin-bottom: 0.6rem;
+    }
+
+    .recommendation .best-country {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--gold-300);
+      margin-bottom: 0.65rem;
+      line-height: 1.4;
+    }
+
+    .recommendation p {
+      font-size: 0.92rem;
+      color: var(--text-primary);
+      line-height: 1.65;
+      max-width: none;
+    }
+
+    .results-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      min-width: 160px;
+      padding: 0.75rem 1.25rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-pdf {
+      color: var(--navy-900);
+      background: linear-gradient(180deg, var(--gold-400) 0%, var(--gold-500) 100%);
+      border: none;
+      box-shadow: 0 2px 10px rgba(201, 162, 39, 0.3);
+    }
+
+    .btn-pdf:hover {
+      box-shadow: 0 4px 14px rgba(201, 162, 39, 0.45);
+    }
+
+    .btn-reset {
+      color: var(--gold-300);
+      background: transparent;
+      border: 1px solid var(--gold-500);
+    }
+
+    .btn-reset:hover {
+      background: rgba(201, 162, 39, 0.1);
+    }
+
+    .disclaimer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-style: italic;
+      margin: 1.5rem 0 0.5rem;
+      padding: 0.75rem 1rem;
+      border-top: 1px solid rgba(148, 163, 184, 0.15);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    footer strong { color: var(--gold-400); }
+
+    .search-wrap { position: relative; }
+
+    .product-dropdown {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 4px);
+      z-index: 100;
+      max-height: 280px;
+      overflow-y: auto;
+      background: var(--navy-800);
+      border: 1px solid var(--gold-500);
+      border-radius: 4px;
+      box-shadow: var(--shadow);
+      display: none;
+    }
+
+    .product-dropdown.open { display: block; }
+
+    .product-dropdown-empty {
+      padding: 0.85rem 1rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .product-dropdown-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      width: 100%;
+      padding: 0.65rem 1rem;
+      cursor: pointer;
+      border: none;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+      background: transparent;
+      color: var(--text-primary);
+      text-align: left;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .product-dropdown-item:last-child { border-bottom: none; }
+
+    .product-dropdown-item:hover,
+    .product-dropdown-item:focus {
+      background: rgba(201, 162, 39, 0.18);
+      color: var(--gold-300);
+      outline: none;
+    }
+
+    .product-dropdown-item .item-name {
+      font-size: 0.9rem;
+      font-weight: 500;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .product-dropdown-item .item-meta {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .product-dropdown-item:hover .item-meta,
+    .product-dropdown-item:focus .item-meta {
+      color: var(--gold-400);
+    }
+
+    .form-group input[readonly] {
+      background: var(--navy-700);
+      color: var(--text-muted);
+      cursor: default;
+    }
+
+    .form-group input.autofilled,
+    .form-group select.autofilled {
+      border-color: var(--gold-500);
+      color: var(--gold-300);
+      background: rgba(201, 162, 39, 0.06);
+    }
+
+    /* Print / PDF */
+    @media print {
+      body {
+        background: #fff;
+        color: #111;
+      }
+
+      .page-wrap { max-width: 100%; padding: 0.5in; }
+
+      header .badge,
+      .progress-steps,
+      #formCard,
+      .results-placeholder,
+      .results-actions,
+      .disclaimer { display: none !important; }
+
+      header {
+        border-bottom-color: #c9a227;
+        margin-bottom: 1rem;
+      }
+
+      header h1 { color: #0f2347; }
+      header p { color: #444; }
+
+      .card {
+        background: #fff;
+        border: 1px solid #ccc;
+        box-shadow: none;
+        break-inside: avoid;
+      }
+
+      .card h2 { color: #0f2347; }
+
+      .product-summary {
+        background: #f5f5f5;
+        color: #333;
+        border-left-color: #c9a227;
+      }
+
+      .product-summary strong { color: #0f2347; }
+
+      .comparison-table th {
+        color: #0f2347;
+        background: #eee;
+      }
+
+      .comparison-table tr.best-row {
+        background: #fff8e6;
+      }
+
+      .comparison-table tr.best-row td { color: #0f2347; }
+
+      .badge-best {
+        background: #c9a227;
+        color: #000;
+      }
+
+      .recommendation {
+        border-color: #c9a227;
+        background: #fffef8;
+      }
+
+      .recommendation h3,
+      .recommendation .best-country { color: #0f2347; }
+
+      .recommendation p { color: #222; }
+
+      footer { color: #555; }
+      footer strong { color: #0f2347; }
+
+      .results-section { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <header>
+      <span class="badge">EAEU Customs Union</span>
+      <h1>Market Entry Cost Calculator</h1>
+      <p>Compare import duties, VAT, logistics, and total landed cost across all five EAEU member states for Chinese exports.</p>
+    </header>
+
+    <nav class="progress-steps" aria-label="Calculator progress">
+      <div class="progress-step active" id="step1" data-step="1">
+        <div class="step-circle">1</div>
+        <div class="step-label">Select Product</div>
+      </div>
+      <div class="progress-step" id="step2" data-step="2">
+        <div class="step-circle">2</div>
+        <div class="step-label">Enter Shipment Details</div>
+      </div>
+      <div class="progress-step" id="step3" data-step="3">
+        <div class="step-circle">3</div>
+        <div class="step-label">View Results</div>
+      </div>
+    </nav>
+
+    <section class="card" id="formCard">
+      <h2>Shipment Details</h2>
+      <form id="calcForm" novalidate>
+        <div class="form-group search-wrap">
+          <label for="productSearch">Search Product</label>
+          <input type="text" id="productSearch" name="productSearch" autocomplete="off" required
+            placeholder="e.g. solar panels, leather shoes, frozen chicken…">
+          <div id="productDropdown" class="product-dropdown" role="listbox" aria-label="Product suggestions"></div>
+          <p class="hint">Type at least 2 characters, then select a product — name, HS code, and category auto-fill</p>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="hsCode">HS Code</label>
+            <input type="text" id="hsCode" name="hsCode" readonly
+              placeholder="Auto-filled after product selection" required>
+          </div>
+          <div class="form-group">
+            <label for="category">Product Category</label>
+            <select id="category" name="category" required>
+              <option value="">Select category…</option>
+              <option value="food">Food &amp; Agriculture</option>
+              <option value="electronics">Electronics</option>
+              <option value="textiles">Textiles &amp; Clothing</option>
+              <option value="machinery">Machinery &amp; Equipment</option>
+              <option value="chemicals">Chemicals</option>
+              <option value="consumer">Consumer Goods</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="cargoValue">Cargo Value (USD)</label>
+            <input type="number" id="cargoValue" name="cargoValue" min="1" step="0.01" placeholder="e.g. 50,000" required>
+          </div>
+        </div>
+
+        <div class="form-row" style="grid-template-columns: 1fr 1fr;">
+          <div class="form-group">
+            <label for="cargoWeight">Cargo Weight (kg)</label>
+            <input type="number" id="cargoWeight" name="cargoWeight" min="1" step="0.1" placeholder="e.g. 12,000" required>
+          </div>
+          <div class="form-group" style="display:flex;align-items:flex-end;">
+            <button type="submit" class="btn-calc" style="margin-top:0;">Calculate Landed Cost</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" id="resultsCard">
+      <h2>EAEU Country Comparison</h2>
+      <div id="resultsPlaceholder" class="results-placeholder">
+        Complete steps 1 and 2, then calculate to compare all five EAEU entry points side by side.
+      </div>
+      <div id="resultsSection" class="results-section">
+        <div id="printArea">
+          <div class="product-summary" id="productSummary"></div>
+
+          <div class="table-scroll">
+            <table class="comparison-table" aria-label="EAEU country comparison">
+              <thead>
+                <tr>
+                  <th>Country</th>
+                  <th>Import Duty %</th>
+                  <th>Duty Amount</th>
+                  <th>VAT Amount</th>
+                  <th>Logistics</th>
+                  <th>Total Landed Cost</th>
+                  <th>Recommendation</th>
+                </tr>
+              </thead>
+              <tbody id="comparisonBody"></tbody>
+            </table>
+          </div>
+
+          <div class="recommendation">
+            <h3>Strategic Recommendation</h3>
+            <div class="best-country" id="bestCountry">—</div>
+            <p id="recommendationText">—</p>
+          </div>
+        </div>
+
+        <div class="results-actions no-print">
+          <button type="button" class="btn-secondary btn-pdf" id="btnExportPdf">Export PDF</button>
+          <button type="button" class="btn-secondary btn-reset" id="btnCalculateAgain">Calculate Again</button>
+        </div>
+      </div>
+    </section>
+
+    <p class="disclaimer">
+      Estimates based on standard EAEU CET rates. Consult Almaz Idirisov for precise customs planning.
+    </p>
+
+    <footer>
+      Powered by <strong>Almaz Idirisov Consulting</strong> | EAEU Market Entry Specialist
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const COUNTRIES = [
+        { id: 'kyrgyzstan', name: 'Kyrgyzstan' },
+        { id: 'kazakhstan', name: 'Kazakhstan' },
+        { id: 'russia', name: 'Russia' },
+        { id: 'belarus', name: 'Belarus' },
+        { id: 'armenia', name: 'Armenia' }
+      ];
+
+      const CATEGORY_LABELS = {
+        food: 'Food & Agriculture',
+        electronics: 'Electronics',
+        textiles: 'Textiles & Clothing',
+        machinery: 'Machinery & Equipment',
+        chemicals: 'Chemicals',
+        consumer: 'Consumer Goods',
+        other: 'Other'
+      };
+
+      const BASE_DUTY = {
+        food: 12, electronics: 5, textiles: 15, machinery: 7,
+        chemicals: 8, consumer: 12, other: 10
+      };
+
+      const DUTY_MODIFIER = {
+        kyrgyzstan: -2, kazakhstan: 0, russia: 1, belarus: 0, armenia: -1
+      };
+
+      const VAT_RATE = {
+        kyrgyzstan: 12, kazakhstan: 12, russia: 20, belarus: 20, armenia: 20
+      };
+
+      const LOGISTICS = {
+        kyrgyzstan: { perKg: 0.42, fixed: 850 },
+        kazakhstan: { perKg: 0.38, fixed: 1200 },
+        russia: { perKg: 0.55, fixed: 1800 },
+        belarus: { perKg: 0.48, fixed: 1400 },
+        armenia: { perKg: 0.52, fixed: 1100 }
+      };
+
+      const ENTRY_REASONS = {
+        kyrgyzstan: 'Lowest combined duty adjustment and competitive overland logistics from western China. Ideal for re-export within EAEU after customs clearance.',
+        kazakhstan: 'Balanced duty rates, mature Khorgos border infrastructure, and central geographic position for distribution across Central Asia and Russia.',
+        russia: 'Largest consumer market in the union. Higher VAT and logistics, but direct access to 140M+ consumers justifies cost for volume plays.',
+        belarus: 'Strategic for goods targeting EU-adjacent markets and eastern Europe. Standard EAEU tariffs with established Minsk logistics corridors.',
+        armenia: 'Moderate duty relief and access to Caucasus markets. Suitable for niche products and southern corridor routing from China.'
+      };
+
+      const PRODUCT_DATABASE = [
+        { name: 'Solar panels', hs: '854140', category: 'electronics', keywords: ['photovoltaic', 'pv', 'solar'] },
+        { name: 'LED light bulbs', hs: '853950', category: 'electronics', keywords: ['led', 'lighting', 'bulb'] },
+        { name: 'Smartphones', hs: '851712', category: 'electronics', keywords: ['mobile', 'cell phone', 'phone'] },
+        { name: 'Laptop computers', hs: '847130', category: 'electronics', keywords: ['notebook', 'laptop', 'pc'] },
+        { name: 'LED televisions', hs: '852872', category: 'electronics', keywords: ['tv', 'television', 'display'] },
+        { name: 'Lithium-ion batteries', hs: '850760', category: 'electronics', keywords: ['battery', 'lithium', 'cells'] },
+        { name: 'Electric motors', hs: '850152', category: 'electronics', keywords: ['motor', 'ac motor'] },
+        { name: 'Integrated circuits', hs: '854231', category: 'electronics', keywords: ['chip', 'semiconductor', 'ic'] },
+        { name: 'USB data cables', hs: '854442', category: 'electronics', keywords: ['cable', 'usb', 'charger'] },
+        { name: 'Air conditioners', hs: '841510', category: 'electronics', keywords: ['ac', 'hvac', 'cooling'] },
+        { name: 'Frozen chicken', hs: '020714', category: 'food', keywords: ['poultry', 'chicken', 'meat'] },
+        { name: 'White rice', hs: '100630', category: 'food', keywords: ['rice', 'grain', 'cereal'] },
+        { name: 'Wheat flour', hs: '110100', category: 'food', keywords: ['flour', 'wheat', 'bakery'] },
+        { name: 'Green tea', hs: '090210', category: 'food', keywords: ['tea', 'beverage'] },
+        { name: 'Apple juice', hs: '200979', category: 'food', keywords: ['juice', 'fruit', 'drink'] },
+        { name: 'Soybeans', hs: '120100', category: 'food', keywords: ['soy', 'bean', 'legume'] },
+        { name: 'Natural honey', hs: '040900', category: 'food', keywords: ['honey', 'sweetener'] },
+        { name: 'Dried pasta', hs: '190219', category: 'food', keywords: ['pasta', 'noodles', 'macaroni'] },
+        { name: 'Bottled mineral water', hs: '220110', category: 'food', keywords: ['water', 'beverage'] },
+        { name: 'Canned mixed vegetables', hs: '200599', category: 'food', keywords: ['canned', 'vegetables'] },
+        { name: 'Fresh apples', hs: '080810', category: 'food', keywords: ['apple', 'fruit', 'produce'] },
+        { name: 'Beef (frozen)', hs: '020230', category: 'food', keywords: ['beef', 'meat', 'cattle'] },
+        { name: 'Leather shoes', hs: '640399', category: 'textiles', keywords: ['shoes', 'footwear', 'leather'] },
+        { name: 'Cotton t-shirts', hs: '610910', category: 'textiles', keywords: ['shirt', 'tee', 'cotton', 'apparel'] },
+        { name: 'Denim jeans', hs: '620342', category: 'textiles', keywords: ['jeans', 'denim', 'pants'] },
+        { name: 'Wool sweaters', hs: '611011', category: 'textiles', keywords: ['sweater', 'knitwear', 'wool'] },
+        { name: 'Silk scarves', hs: '621410', category: 'textiles', keywords: ['scarf', 'silk', 'accessory'] },
+        { name: 'Synthetic fabric rolls', hs: '540752', category: 'textiles', keywords: ['fabric', 'textile', 'polyester'] },
+        { name: 'Woven carpets', hs: '570292', category: 'textiles', keywords: ['carpet', 'rug', 'floor'] },
+        { name: 'Cotton bedding sets', hs: '630231', category: 'textiles', keywords: ['bedding', 'linen', 'sheets'] },
+        { name: 'Men\'s sports jackets', hs: '620193', category: 'textiles', keywords: ['jacket', 'coat', 'outerwear'] },
+        { name: 'Cotton socks', hs: '611595', category: 'textiles', keywords: ['socks', 'hosiery'] },
+        { name: 'Hydraulic excavators', hs: '842952', category: 'machinery', keywords: ['excavator', 'construction', 'heavy'] },
+        { name: 'CNC machine tools', hs: '845710', category: 'machinery', keywords: ['cnc', 'lathe', 'machining'] },
+        { name: 'Agricultural tractors', hs: '870190', category: 'machinery', keywords: ['tractor', 'farm', 'agriculture'] },
+        { name: 'Industrial water pumps', hs: '841370', category: 'machinery', keywords: ['pump', 'centrifugal'] },
+        { name: 'Forklift trucks', hs: '842720', category: 'machinery', keywords: ['forklift', 'warehouse', 'lift'] },
+        { name: 'Offset printing presses', hs: '844331', category: 'machinery', keywords: ['printing', 'press'] },
+        { name: 'Arc welding machines', hs: '851531', category: 'machinery', keywords: ['welding', 'welder'] },
+        { name: 'Air compressors', hs: '841480', category: 'machinery', keywords: ['compressor', 'pneumatic'] },
+        { name: 'Diesel generators', hs: '850212', category: 'machinery', keywords: ['generator', 'power', 'genset'] },
+        { name: 'Rubber conveyor belts', hs: '401012', category: 'machinery', keywords: ['conveyor', 'belt', 'mining'] },
+        { name: 'Polyethylene resin (PE)', hs: '390110', category: 'chemicals', keywords: ['plastic', 'polymer', 'pe', 'resin'] },
+        { name: 'Urea fertilizer', hs: '310210', category: 'chemicals', keywords: ['fertilizer', 'urea', 'agrochemical'] },
+        { name: 'Industrial paints', hs: '320910', category: 'chemicals', keywords: ['paint', 'coating', 'lacquer'] },
+        { name: 'Pharmaceutical tablets', hs: '300490', category: 'chemicals', keywords: ['medicine', 'drug', 'pharma'] },
+        { name: 'Synthetic rubber', hs: '400219', category: 'chemicals', keywords: ['rubber', 'elastomer'] },
+        { name: 'Plasticizers', hs: '381220', category: 'chemicals', keywords: ['additive', 'plasticizer'] },
+        { name: 'Insecticides', hs: '380891', category: 'chemicals', keywords: ['pesticide', 'agrochemical'] },
+        { name: 'Skincare creams', hs: '330499', category: 'chemicals', keywords: ['cosmetic', 'cream', 'lotion'] },
+        { name: 'Industrial adhesives', hs: '350691', category: 'chemicals', keywords: ['glue', 'adhesive', 'bonding'] },
+        { name: 'Titanium dioxide pigment', hs: '320611', category: 'chemicals', keywords: ['pigment', 'tio2', 'white'] },
+        { name: 'Plastic toys', hs: '950300', category: 'consumer', keywords: ['toy', 'games', 'children'] },
+        { name: 'Wooden furniture', hs: '940360', category: 'consumer', keywords: ['furniture', 'cabinet', 'desk'] },
+        { name: 'Ceramic tableware', hs: '691200', category: 'consumer', keywords: ['dishes', 'plates', 'ceramic'] },
+        { name: 'Eyeglass frames', hs: '900410', category: 'consumer', keywords: ['glasses', 'eyewear', 'optical'] },
+        { name: 'Quartz wristwatches', hs: '910211', category: 'consumer', keywords: ['watch', 'timepiece'] },
+        { name: 'Electric kettles', hs: '851660', category: 'consumer', keywords: ['kettle', 'appliance', 'kitchen'] },
+        { name: 'Bicycles', hs: '871200', category: 'consumer', keywords: ['bike', 'cycle'] },
+        { name: 'Travel suitcases', hs: '420212', category: 'consumer', keywords: ['luggage', 'bag', 'suitcase'] },
+        { name: 'Disposable diapers', hs: '961900', category: 'consumer', keywords: ['diaper', 'hygiene', 'baby'] },
+        { name: 'Perfume eau de parfum', hs: '330300', category: 'consumer', keywords: ['perfume', 'fragrance'] },
+        { name: 'Medical face masks', hs: '630790', category: 'other', keywords: ['mask', 'ppe', 'medical'] },
+        { name: 'Seamless steel pipes', hs: '730439', category: 'other', keywords: ['steel', 'pipe', 'tube'] },
+        { name: 'Aluminium alloy sheets', hs: '760612', category: 'other', keywords: ['aluminum', 'aluminium', 'sheet', 'metal'] },
+        { name: 'Glass bottles', hs: '701090', category: 'other', keywords: ['glass', 'bottle', 'packaging'] },
+        { name: 'Corrugated cardboard', hs: '480525', category: 'other', keywords: ['paper', 'cardboard', 'packaging'] },
+        { name: 'Copper wire', hs: '740811', category: 'other', keywords: ['copper', 'wire', 'cable'] }
+      ];
+
+      const form = document.getElementById('calcForm');
+      const hsInput = document.getElementById('hsCode');
+      const categorySelect = document.getElementById('category');
+      const productSearch = document.getElementById('productSearch');
+      const productDropdown = document.getElementById('productDropdown');
+      const cargoValueInput = document.getElementById('cargoValue');
+      const cargoWeightInput = document.getElementById('cargoWeight');
+      const resultsPlaceholder = document.getElementById('resultsPlaceholder');
+      const resultsSection = document.getElementById('resultsSection');
+      const stepEls = [
+        document.getElementById('step1'),
+        document.getElementById('step2'),
+        document.getElementById('step3')
+      ];
+
+      let productSelected = false;
+      let lastResults = null;
+
+      function setProgressStep(activeIndex) {
+        stepEls.forEach(function (el, i) {
+          el.classList.remove('active', 'done');
+          if (i < activeIndex) el.classList.add('done');
+          else if (i === activeIndex) el.classList.add('active');
+        });
+      }
+
+      function updateProgressFromForm() {
+        if (lastResults) {
+          setProgressStep(2);
+          return;
+        }
+        if (productSelected) {
+          setProgressStep(1);
+        } else {
+          setProgressStep(0);
+        }
+      }
+
+      function normalizeSearch(s) { return s.toLowerCase().trim(); }
+
+      function searchProducts(query) {
+        const q = normalizeSearch(query);
+        if (q.length < 2) return [];
+        return PRODUCT_DATABASE.filter(function (p) {
+          const haystack = (p.name + ' ' + p.keywords.join(' ') + ' ' + p.hs).toLowerCase();
+          return haystack.indexOf(q) !== -1;
+        }).slice(0, 12);
+      }
+
+      function clearProductSelection() {
+        productSelected = false;
+        hsInput.value = '';
+        hsInput.classList.remove('autofilled', 'error');
+        categorySelect.value = '';
+        categorySelect.classList.remove('autofilled');
+        updateProgressFromForm();
+      }
+
+      function selectProduct(product) {
+        productSelected = true;
+        productSearch.value = product.name;
+        hsInput.dataset.lastName = product.name;
+        hsInput.value = product.hs;
+        hsInput.classList.add('autofilled');
+        hsInput.classList.remove('error');
+        productSearch.classList.remove('error');
+        categorySelect.value = product.category;
+        categorySelect.classList.add('autofilled');
+        closeDropdown();
+        updateProgressFromForm();
+      }
+
+      function renderDropdown(matches) {
+        productDropdown.innerHTML = '';
+        if (matches.length === 0) {
+          productDropdown.innerHTML = '<div class="product-dropdown-empty">No matching products — try another keyword</div>';
+        } else {
+          matches.forEach(function (p) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'product-dropdown-item';
+            btn.setAttribute('role', 'option');
+            btn.innerHTML =
+              '<span class="item-name">' + escapeHtml(p.name) + '</span>' +
+              '<span class="item-meta">HS ' + escapeHtml(p.hs) + ' · ' + escapeHtml(CATEGORY_LABELS[p.category]) + '</span>';
+            btn.addEventListener('click', function () { selectProduct(p); });
+            productDropdown.appendChild(btn);
+          });
+        }
+        productDropdown.classList.add('open');
+      }
+
+      function closeDropdown() {
+        productDropdown.classList.remove('open');
+        productDropdown.innerHTML = '';
+      }
+
+      productSearch.addEventListener('input', function () {
+        const q = this.value;
+        const lastName = hsInput.dataset.lastName || '';
+        if (productSelected && normalizeSearch(q) !== normalizeSearch(lastName)) {
+          productSelected = false;
+          hsInput.classList.remove('autofilled');
+          categorySelect.classList.remove('autofilled');
+          hsInput.value = '';
+          categorySelect.value = '';
+        }
+        if (q.length < 2) {
+          closeDropdown();
+          if (!productSelected && hsInput.value) clearProductSelection();
+          return;
+        }
+        renderDropdown(searchProducts(q));
+        updateProgressFromForm();
+      });
+
+      productSearch.addEventListener('focus', function () {
+        if (this.value.length >= 2) renderDropdown(searchProducts(this.value));
+      });
+
+      document.addEventListener('click', function (e) {
+        if (!e.target.closest('.search-wrap')) closeDropdown();
+      });
+
+      productSearch.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeDropdown();
+      });
+
+      cargoValueInput.addEventListener('input', updateProgressFromForm);
+      cargoWeightInput.addEventListener('input', updateProgressFromForm);
+
+      function formatUSD(n) {
+        return new Intl.NumberFormat('en-US', {
+          style: 'currency', currency: 'USD',
+          minimumFractionDigits: 2, maximumFractionDigits: 2
+        }).format(n);
+      }
+
+      function formatPct(n) { return n.toFixed(1) + '%'; }
+
+      function getDutyRate(category, countryId) {
+        const base = BASE_DUTY[category] ?? 10;
+        const mod = DUTY_MODIFIER[countryId] ?? 0;
+        return Math.max(0, base + mod);
+      }
+
+      function hsCodeAdjustment(hsCode, category) {
+        const chapter = parseInt(hsCode.slice(0, 2), 10);
+        if (isNaN(chapter)) return 0;
+        if (chapter >= 1 && chapter <= 24 && category === 'food') return -2;
+        if (chapter >= 84 && chapter <= 85 && category === 'electronics') return -1;
+        if (chapter >= 50 && chapter <= 63 && category === 'textiles') return 1;
+        return 0;
+      }
+
+      function computeForCountry(countryId, category, cargoValue, cargoWeight, hsCode) {
+        let dutyRate = getDutyRate(category, countryId) + hsCodeAdjustment(hsCode, category);
+        dutyRate = Math.max(0, Math.min(30, dutyRate));
+        const dutyAmount = cargoValue * (dutyRate / 100);
+        const vatBase = cargoValue + dutyAmount;
+        const vatRate = VAT_RATE[countryId];
+        const vatAmount = vatBase * (vatRate / 100);
+        const log = LOGISTICS[countryId];
+        const logisticsCost = log.fixed + cargoWeight * log.perKg;
+        const totalLanded = cargoValue + dutyAmount + vatAmount + logisticsCost;
+        return {
+          countryId, countryName: COUNTRIES.find(c => c.id === countryId).name,
+          dutyRate, dutyAmount, vatRate, vatAmount, logisticsCost, totalLanded
+        };
+      }
+
+      function pickRecommendation(comparisons, category, cargoValue) {
+        const sorted = [...comparisons].sort((a, b) => a.totalLanded - b.totalLanded);
+        const best = sorted[0];
+        let text = ENTRY_REASONS[best.countryId] + ' ';
+        text += 'For this shipment, <strong>' + best.countryName + '</strong> yields the lowest estimated landed cost at <strong>' + formatUSD(best.totalLanded) + '</strong>. ';
+        if (sorted.length > 1) {
+          const savings = sorted[1].totalLanded - best.totalLanded;
+          text += 'Choosing the next-best option would cost approximately ' + formatUSD(savings) + ' more. ';
+        }
+        if (category === 'electronics' || category === 'machinery') {
+          text += 'Consider Kazakhstan or Kyrgyzstan for efficient China–EAEU rail routing.';
+        } else if (category === 'food') {
+          text += 'Verify SPS/phytosanitary certificates — duty savings may be offset by inspection delays at certain borders.';
+        } else if (cargoValue > 100000) {
+          text += 'At this cargo value, engage a licensed customs broker for binding tariff classification.';
+        }
+        return { best, text };
+      }
+
+      function renderResults(productName, hsCode, category, cargoValue, cargoWeight, comparisons, rec) {
+        lastResults = { productName, hsCode, category, cargoValue, cargoWeight, comparisons, rec };
+        const minTotal = Math.min.apply(null, comparisons.map(c => c.totalLanded));
+
+        resultsPlaceholder.style.display = 'none';
+        resultsSection.classList.add('visible');
+        setProgressStep(2);
+        stepEls[0].classList.add('done');
+        stepEls[1].classList.add('done');
+
+        document.getElementById('productSummary').innerHTML =
+          '<strong>' + escapeHtml(productName) + '</strong> · HS ' + escapeHtml(hsCode) +
+          ' · ' + escapeHtml(CATEGORY_LABELS[category]) + ' · ' +
+          formatUSD(cargoValue) + ' · ' + cargoWeight.toLocaleString('en-US') + ' kg';
+
+        document.getElementById('bestCountry').textContent =
+          'Best entry point: ' + rec.best.countryName + ' — ' + formatUSD(rec.best.totalLanded) + ' total landed cost';
+
+        document.getElementById('recommendationText').innerHTML = rec.text;
+
+        const tbody = document.getElementById('comparisonBody');
+        tbody.innerHTML = '';
+
+        comparisons.forEach(function (row) {
+          const isBest = row.totalLanded === minTotal;
+          const tr = document.createElement('tr');
+          if (isBest) tr.className = 'best-row';
+          const badge = isBest
+            ? '<span class="badge-best">BEST ENTRY POINT</span>'
+            : '<span class="badge-none">—</span>';
+          tr.innerHTML =
+            '<td>' + escapeHtml(row.countryName) + '</td>' +
+            '<td class="num">' + formatPct(row.dutyRate) + '</td>' +
+            '<td class="num">' + formatUSD(row.dutyAmount) + '</td>' +
+            '<td class="num">' + formatUSD(row.vatAmount) + '</td>' +
+            '<td class="num">' + formatUSD(row.logisticsCost) + '</td>' +
+            '<td class="num">' + formatUSD(row.totalLanded) + '</td>' +
+            '<td>' + badge + '</td>';
+          tbody.appendChild(tr);
+        });
+
+        document.getElementById('resultsCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const productName = productSearch.value.trim();
+        const hsCode = hsInput.value.trim();
+        const category = categorySelect.value;
+        const cargoValue = parseFloat(cargoValueInput.value);
+        const cargoWeight = parseFloat(cargoWeightInput.value);
+
+        hsInput.classList.remove('error');
+        if (!productName || !category) return;
+        if (hsCode.length !== 6 || !productSelected) {
+          hsInput.classList.add('error');
+          productSearch.classList.add('error');
+          productSearch.focus();
+          closeDropdown();
+          setProgressStep(0);
+          return;
+        }
+        productSearch.classList.remove('error');
+        if (!(cargoValue > 0) || !(cargoWeight > 0)) {
+          setProgressStep(1);
+          cargoValueInput.focus();
+          return;
+        }
+
+        const comparisons = COUNTRIES.map(function (c) {
+          return computeForCountry(c.id, category, cargoValue, cargoWeight, hsCode);
+        });
+        const rec = pickRecommendation(comparisons, category, cargoValue);
+        renderResults(productName, hsCode, category, cargoValue, cargoWeight, comparisons, rec);
+      });
+
+      document.getElementById('btnExportPdf').addEventListener('click', function () {
+        if (!lastResults) return;
+        const prevTitle = document.title;
+        document.title = 'EAEU Market Entry — ' + lastResults.productName;
+        window.print();
+        document.title = prevTitle;
+      });
+
+      document.getElementById('btnCalculateAgain').addEventListener('click', function () {
+        form.reset();
+        productSelected = false;
+        lastResults = null;
+        hsInput.classList.remove('autofilled', 'error');
+        categorySelect.classList.remove('autofilled');
+        productSearch.classList.remove('error');
+        delete hsInput.dataset.lastName;
+        closeDropdown();
+        resultsSection.classList.remove('visible');
+        resultsPlaceholder.style.display = 'block';
+        document.getElementById('comparisonBody').innerHTML = '';
+        document.getElementById('bestCountry').textContent = '—';
+        document.getElementById('recommendationText').textContent = '—';
+        setProgressStep(0);
+        document.getElementById('formCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      function escapeHtml(s) {
+        const d = document.createElement('div');
+        d.textContent = s;
+        return d.innerHTML;
+      }
+
+      setProgressStep(0);
+    })();
+  </script>
+</body>
+</html>
