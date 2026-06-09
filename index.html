@@ -899,13 +899,17 @@
         other: 'Other'
       };
 
-      const BASE_DUTY = {
-        food: 12, electronics: 5, textiles: 15, machinery: 7,
-        chemicals: 8, consumer: 12, other: 10
+      const CAT_TO_KEY = {
+        'Food & Agriculture': 'food',
+        'Electronics': 'electronics',
+        'Textiles & Clothing': 'textiles',
+        'Machinery & Equipment': 'machinery',
+        'Chemicals': 'chemicals',
+        'Consumer Goods': 'consumer'
       };
 
-      const DUTY_MODIFIER = {
-        kyrgyzstan: -2, kazakhstan: 0, russia: 1, belarus: 0, armenia: -1
+      const DUTY_MULTIPLIER = {
+        kyrgyzstan: 1.0, kazakhstan: 1.05, russia: 1.10, belarus: 1.08, armenia: 1.02
       };
 
       const VAT_RATE = {
@@ -928,84 +932,95 @@
         armenia: 'Moderate duty relief and access to Caucasus markets. Suitable for niche products and southern corridor routing from China.'
       };
 
-      const PRODUCT_DATABASE = [
-        { name: 'Solar panels', hs: '854140', category: 'electronics', keywords: ['photovoltaic', 'pv', 'solar'] },
-        { name: 'LED light bulbs', hs: '853950', category: 'electronics', keywords: ['led', 'lighting', 'bulb'] },
-        { name: 'Smartphones', hs: '851712', category: 'electronics', keywords: ['mobile', 'cell phone', 'phone'] },
-        { name: 'Laptop computers', hs: '847130', category: 'electronics', keywords: ['notebook', 'laptop', 'pc'] },
-        { name: 'LED televisions', hs: '852872', category: 'electronics', keywords: ['tv', 'television', 'display'] },
-        { name: 'Lithium-ion batteries', hs: '850760', category: 'electronics', keywords: ['battery', 'lithium', 'cells'] },
-        { name: 'Electric motors', hs: '850152', category: 'electronics', keywords: ['motor', 'ac motor'] },
-        { name: 'Integrated circuits', hs: '854231', category: 'electronics', keywords: ['chip', 'semiconductor', 'ic'] },
-        { name: 'USB data cables', hs: '854442', category: 'electronics', keywords: ['cable', 'usb', 'charger'] },
-        { name: 'Air conditioners', hs: '841510', category: 'electronics', keywords: ['ac', 'hvac', 'cooling'] },
-        { name: 'Frozen chicken', hs: '020714', category: 'food', keywords: ['poultry', 'chicken', 'meat'] },
-        { name: 'White rice', hs: '100630', category: 'food', keywords: ['rice', 'grain', 'cereal'] },
-        { name: 'Wheat flour', hs: '110100', category: 'food', keywords: ['flour', 'wheat', 'bakery'] },
-        { name: 'Green tea', hs: '090210', category: 'food', keywords: ['tea', 'beverage'] },
-        { name: 'Apple juice', hs: '200979', category: 'food', keywords: ['juice', 'fruit', 'drink'] },
-        { name: 'Soybeans', hs: '120100', category: 'food', keywords: ['soy', 'bean', 'legume'] },
-        { name: 'Natural honey', hs: '040900', category: 'food', keywords: ['honey', 'sweetener'] },
-        { name: 'Dried pasta', hs: '190219', category: 'food', keywords: ['pasta', 'noodles', 'macaroni'] },
-        { name: 'Bottled mineral water', hs: '220110', category: 'food', keywords: ['water', 'beverage'] },
-        { name: 'Baijiu / Chinese spirits', hs: '220860', category: 'food', keywords: ['baijiu', 'chinese spirits', 'liquor', 'spirits'] },
-        { name: 'Vodka', hs: '220860', category: 'food', keywords: ['vodka', 'spirits', 'liquor'] },
-        { name: 'Wine', hs: '220421', category: 'food', keywords: ['wine', 'alcohol', 'beverage'] },
-        { name: 'Beer', hs: '220300', category: 'food', keywords: ['beer', 'lager', 'ale'] },
-        { name: 'Whiskey / Whisky', hs: '220830', category: 'food', keywords: ['whiskey', 'whisky', 'bourbon', 'scotch', 'spirits'] },
-        { name: 'Brandy / Cognac', hs: '220820', category: 'food', keywords: ['brandy', 'cognac', 'spirits', 'liquor'] },
-        { name: 'Rice wine / Sake', hs: '220860', category: 'food', keywords: ['sake', 'rice wine', 'mirin', 'spirits'] },
-        { name: 'Energy drinks', hs: '220299', category: 'food', keywords: ['energy drink', 'red bull', 'monster', 'beverage'] },
-        { name: 'Fruit juice', hs: '200980', category: 'food', keywords: ['juice', 'fruit', 'beverage', 'drink'] },
-        { name: 'Canned mixed vegetables', hs: '200599', category: 'food', keywords: ['canned', 'vegetables'] },
-        { name: 'Fresh apples', hs: '080810', category: 'food', keywords: ['apple', 'fruit', 'produce'] },
-        { name: 'Beef (frozen)', hs: '020230', category: 'food', keywords: ['beef', 'meat', 'cattle'] },
-        { name: 'Leather shoes', hs: '640399', category: 'textiles', keywords: ['shoes', 'footwear', 'leather'] },
-        { name: 'Cotton t-shirts', hs: '610910', category: 'textiles', keywords: ['shirt', 'tee', 'cotton', 'apparel'] },
-        { name: 'Denim jeans', hs: '620342', category: 'textiles', keywords: ['jeans', 'denim', 'pants'] },
-        { name: 'Wool sweaters', hs: '611011', category: 'textiles', keywords: ['sweater', 'knitwear', 'wool'] },
-        { name: 'Silk scarves', hs: '621410', category: 'textiles', keywords: ['scarf', 'silk', 'accessory'] },
-        { name: 'Synthetic fabric rolls', hs: '540752', category: 'textiles', keywords: ['fabric', 'textile', 'polyester'] },
-        { name: 'Woven carpets', hs: '570292', category: 'textiles', keywords: ['carpet', 'rug', 'floor'] },
-        { name: 'Cotton bedding sets', hs: '630231', category: 'textiles', keywords: ['bedding', 'linen', 'sheets'] },
-        { name: 'Men\'s sports jackets', hs: '620193', category: 'textiles', keywords: ['jacket', 'coat', 'outerwear'] },
-        { name: 'Cotton socks', hs: '611595', category: 'textiles', keywords: ['socks', 'hosiery'] },
-        { name: 'Hydraulic excavators', hs: '842952', category: 'machinery', keywords: ['excavator', 'construction', 'heavy'] },
-        { name: 'CNC machine tools', hs: '845710', category: 'machinery', keywords: ['cnc', 'lathe', 'machining'] },
-        { name: 'Agricultural tractors', hs: '870190', category: 'machinery', keywords: ['tractor', 'farm', 'agriculture'] },
-        { name: 'Industrial water pumps', hs: '841370', category: 'machinery', keywords: ['pump', 'centrifugal'] },
-        { name: 'Forklift trucks', hs: '842720', category: 'machinery', keywords: ['forklift', 'warehouse', 'lift'] },
-        { name: 'Offset printing presses', hs: '844331', category: 'machinery', keywords: ['printing', 'press'] },
-        { name: 'Arc welding machines', hs: '851531', category: 'machinery', keywords: ['welding', 'welder'] },
-        { name: 'Air compressors', hs: '841480', category: 'machinery', keywords: ['compressor', 'pneumatic'] },
-        { name: 'Diesel generators', hs: '850212', category: 'machinery', keywords: ['generator', 'power', 'genset'] },
-        { name: 'Rubber conveyor belts', hs: '401012', category: 'machinery', keywords: ['conveyor', 'belt', 'mining'] },
-        { name: 'Polyethylene resin (PE)', hs: '390110', category: 'chemicals', keywords: ['plastic', 'polymer', 'pe', 'resin'] },
-        { name: 'Urea fertilizer', hs: '310210', category: 'chemicals', keywords: ['fertilizer', 'urea', 'agrochemical'] },
-        { name: 'Industrial paints', hs: '320910', category: 'chemicals', keywords: ['paint', 'coating', 'lacquer'] },
-        { name: 'Pharmaceutical tablets', hs: '300490', category: 'chemicals', keywords: ['medicine', 'drug', 'pharma'] },
-        { name: 'Synthetic rubber', hs: '400219', category: 'chemicals', keywords: ['rubber', 'elastomer'] },
-        { name: 'Plasticizers', hs: '381220', category: 'chemicals', keywords: ['additive', 'plasticizer'] },
-        { name: 'Insecticides', hs: '380891', category: 'chemicals', keywords: ['pesticide', 'agrochemical'] },
-        { name: 'Skincare creams', hs: '330499', category: 'chemicals', keywords: ['cosmetic', 'cream', 'lotion'] },
-        { name: 'Industrial adhesives', hs: '350691', category: 'chemicals', keywords: ['glue', 'adhesive', 'bonding'] },
-        { name: 'Titanium dioxide pigment', hs: '320611', category: 'chemicals', keywords: ['pigment', 'tio2', 'white'] },
-        { name: 'Plastic toys', hs: '950300', category: 'consumer', keywords: ['toy', 'games', 'children'] },
-        { name: 'Wooden furniture', hs: '940360', category: 'consumer', keywords: ['furniture', 'cabinet', 'desk'] },
-        { name: 'Ceramic tableware', hs: '691200', category: 'consumer', keywords: ['dishes', 'plates', 'ceramic'] },
-        { name: 'Eyeglass frames', hs: '900410', category: 'consumer', keywords: ['glasses', 'eyewear', 'optical'] },
-        { name: 'Quartz wristwatches', hs: '910211', category: 'consumer', keywords: ['watch', 'timepiece'] },
-        { name: 'Electric kettles', hs: '851660', category: 'consumer', keywords: ['kettle', 'appliance', 'kitchen'] },
-        { name: 'Bicycles', hs: '871200', category: 'consumer', keywords: ['bike', 'cycle'] },
-        { name: 'Travel suitcases', hs: '420212', category: 'consumer', keywords: ['luggage', 'bag', 'suitcase'] },
-        { name: 'Disposable diapers', hs: '961900', category: 'consumer', keywords: ['diaper', 'hygiene', 'baby'] },
-        { name: 'Perfume eau de parfum', hs: '330300', category: 'consumer', keywords: ['perfume', 'fragrance'] },
-        { name: 'Medical face masks', hs: '630790', category: 'other', keywords: ['mask', 'ppe', 'medical'] },
-        { name: 'Seamless steel pipes', hs: '730439', category: 'other', keywords: ['steel', 'pipe', 'tube'] },
-        { name: 'Aluminium alloy sheets', hs: '760612', category: 'other', keywords: ['aluminum', 'aluminium', 'sheet', 'metal'] },
-        { name: 'Glass bottles', hs: '701090', category: 'other', keywords: ['glass', 'bottle', 'packaging'] },
-        { name: 'Corrugated cardboard', hs: '480525', category: 'other', keywords: ['paper', 'cardboard', 'packaging'] },
-        { name: 'Copper wire', hs: '740811', category: 'other', keywords: ['copper', 'wire', 'cable'] }
+      const PRODUCTS = [
+        {name:'Baijiu / Chinese spirits',hs:'220860',cat:'Food & Agriculture',duty:25,keywords:'baijiu spirits liquor alcohol chinese white'},
+        {name:'Vodka',hs:'220860',cat:'Food & Agriculture',duty:25,keywords:'vodka spirits alcohol'},
+        {name:'Whiskey',hs:'220830',cat:'Food & Agriculture',duty:25,keywords:'whiskey whisky spirits'},
+        {name:'Beer',hs:'220300',cat:'Food & Agriculture',duty:0.6,keywords:'beer ale lager'},
+        {name:'Wine',hs:'220421',cat:'Food & Agriculture',duty:1.5,keywords:'wine red white rose'},
+        {name:'Frozen chicken',hs:'020714',cat:'Food & Agriculture',duty:8,keywords:'chicken poultry frozen meat'},
+        {name:'Beef',hs:'020130',cat:'Food & Agriculture',duty:15,keywords:'beef veal meat'},
+        {name:'Pork',hs:'020312',cat:'Food & Agriculture',duty:25,keywords:'pork pig meat'},
+        {name:'Fish frozen',hs:'030389',cat:'Food & Agriculture',duty:10,keywords:'fish frozen seafood'},
+        {name:'Shrimp Prawns',hs:'030617',cat:'Food & Agriculture',duty:5,keywords:'shrimp prawn seafood'},
+        {name:'Sunflower oil',hs:'151211',cat:'Food & Agriculture',duty:10,keywords:'sunflower oil vegetable'},
+        {name:'Palm oil',hs:'151110',cat:'Food & Agriculture',duty:5,keywords:'palm oil'},
+        {name:'Sugar',hs:'170199',cat:'Food & Agriculture',duty:25,keywords:'sugar white refined'},
+        {name:'Wheat flour',hs:'110100',cat:'Food & Agriculture',duty:15,keywords:'flour wheat'},
+        {name:'Rice',hs:'100630',cat:'Food & Agriculture',duty:12,keywords:'rice grain'},
+        {name:'Soybean',hs:'120100',cat:'Food & Agriculture',duty:0,keywords:'soybean soy bean'},
+        {name:'Tomato paste',hs:'200290',cat:'Food & Agriculture',duty:15,keywords:'tomato paste sauce'},
+        {name:'Instant noodles',hs:'190230',cat:'Food & Agriculture',duty:15,keywords:'noodles instant ramen pasta'},
+        {name:'Candy Confectionery',hs:'170490',cat:'Food & Agriculture',duty:15,keywords:'candy confectionery sweets chocolate'},
+        {name:'Coffee roasted',hs:'090121',cat:'Food & Agriculture',duty:7.5,keywords:'coffee roasted beans'},
+        {name:'Tea black green',hs:'090230',cat:'Food & Agriculture',duty:6,keywords:'tea black green'},
+        {name:'Honey',hs:'040900',cat:'Food & Agriculture',duty:15,keywords:'honey natural bee'},
+        {name:'Apples fresh',hs:'080810',cat:'Food & Agriculture',duty:1,keywords:'apple fruit fresh'},
+        {name:'Bananas',hs:'080300',cat:'Food & Agriculture',duty:0,keywords:'banana fruit'},
+        {name:'Garlic',hs:'070320',cat:'Food & Agriculture',duty:0.08,keywords:'garlic vegetable'},
+        {name:'Tomatoes fresh',hs:'070200',cat:'Food & Agriculture',duty:15,keywords:'tomato vegetable fresh'},
+        {name:'Potatoes',hs:'070190',cat:'Food & Agriculture',duty:5,keywords:'potato vegetable'},
+        {name:'Energy drinks',hs:'220299',cat:'Food & Agriculture',duty:15,keywords:'energy drink beverage'},
+        {name:'Fruit juice',hs:'200980',cat:'Food & Agriculture',duty:10,keywords:'juice fruit beverage'},
+        {name:'Smartphones Mobile phones',hs:'851713',cat:'Electronics',duty:0,keywords:'phone smartphone mobile iphone android samsung'},
+        {name:'Laptops Notebooks',hs:'847130',cat:'Electronics',duty:0,keywords:'laptop notebook computer pc'},
+        {name:'Tablets',hs:'847130',cat:'Electronics',duty:0,keywords:'tablet ipad android'},
+        {name:'LED Lighting Bulbs',hs:'940540',cat:'Electronics',duty:5,keywords:'led light bulb lamp lighting'},
+        {name:'Solar panels',hs:'854140',cat:'Electronics',duty:2,keywords:'solar panel photovoltaic energy'},
+        {name:'Lithium-ion batteries',hs:'850760',cat:'Electronics',duty:5,keywords:'battery lithium ion power'},
+        {name:'Electric motors',hs:'850110',cat:'Electronics',duty:5,keywords:'electric motor generator'},
+        {name:'Televisions TV',hs:'852872',cat:'Electronics',duty:10,keywords:'tv television monitor screen display'},
+        {name:'Refrigerators',hs:'841810',cat:'Electronics',duty:12,keywords:'refrigerator fridge freezer'},
+        {name:'Washing machines',hs:'845011',cat:'Electronics',duty:12,keywords:'washing machine laundry'},
+        {name:'Air conditioners',hs:'841510',cat:'Electronics',duty:12,keywords:'air conditioner cooling hvac'},
+        {name:'Microwave ovens',hs:'851650',cat:'Electronics',duty:12,keywords:'microwave oven kitchen appliance'},
+        {name:'CCTV Security cameras',hs:'852580',cat:'Electronics',duty:5,keywords:'camera cctv security surveillance'},
+        {name:'Electric cables Wire',hs:'854442',cat:'Electronics',duty:5,keywords:'cable wire electrical power'},
+        {name:'Transformers',hs:'850421',cat:'Electronics',duty:8,keywords:'transformer electrical power'},
+        {name:'T-shirts Knitwear',hs:'610910',cat:'Textiles & Clothing',duty:15,keywords:'tshirt shirt knitwear clothing apparel'},
+        {name:'Jackets Coats',hs:'620191',cat:'Textiles & Clothing',duty:15,keywords:'jacket coat outerwear clothing'},
+        {name:'Trousers Pants Jeans',hs:'620342',cat:'Textiles & Clothing',duty:15,keywords:'trousers pants jeans denim clothing'},
+        {name:'Shoes Footwear',hs:'640299',cat:'Textiles & Clothing',duty:15,keywords:'shoes footwear boots sneakers'},
+        {name:'Cotton fabric',hs:'520811',cat:'Textiles & Clothing',duty:5,keywords:'cotton fabric textile raw material'},
+        {name:'Synthetic fabric Polyester',hs:'540720',cat:'Textiles & Clothing',duty:5,keywords:'synthetic fabric polyester nylon'},
+        {name:'Socks Hosiery',hs:'611510',cat:'Textiles & Clothing',duty:15,keywords:'socks hosiery stockings'},
+        {name:'Underwear Lingerie',hs:'610711',cat:'Textiles & Clothing',duty:15,keywords:'underwear lingerie bra intimate'},
+        {name:'Sportswear Activewear',hs:'611210',cat:'Textiles & Clothing',duty:15,keywords:'sportswear activewear gym athletic'},
+        {name:'Bags Handbags Luggage',hs:'420222',cat:'Textiles & Clothing',duty:15,keywords:'bag handbag luggage suitcase'},
+        {name:'Carpets Rugs',hs:'570110',cat:'Textiles & Clothing',duty:5,keywords:'carpet rug floor covering'},
+        {name:'Excavators Bulldozers',hs:'842952',cat:'Machinery & Equipment',duty:5,keywords:'excavator bulldozer construction equipment'},
+        {name:'Agricultural tractors',hs:'870190',cat:'Machinery & Equipment',duty:0,keywords:'tractor agricultural farm equipment'},
+        {name:'Water pumps',hs:'841370',cat:'Machinery & Equipment',duty:5,keywords:'pump water liquid industrial'},
+        {name:'Air compressors',hs:'841430',cat:'Machinery & Equipment',duty:5,keywords:'compressor air industrial'},
+        {name:'Electric generators',hs:'850161',cat:'Machinery & Equipment',duty:5,keywords:'generator electric power diesel'},
+        {name:'Welding equipment',hs:'851521',cat:'Machinery & Equipment',duty:5,keywords:'welding welder equipment machine'},
+        {name:'CNC machines Lathes',hs:'845710',cat:'Machinery & Equipment',duty:0,keywords:'cnc milling lathe machine tool'},
+        {name:'Industrial boilers',hs:'840310',cat:'Machinery & Equipment',duty:5,keywords:'boiler industrial steam heating'},
+        {name:'Cranes Lifting equipment',hs:'842641',cat:'Machinery & Equipment',duty:5,keywords:'crane lifting hoist equipment'},
+        {name:'Fertilizers nitrogen urea',hs:'310210',cat:'Chemicals',duty:6.5,keywords:'fertilizer nitrogen urea agricultural'},
+        {name:'Fertilizers phosphate',hs:'310310',cat:'Chemicals',duty:6.5,keywords:'fertilizer phosphate agricultural'},
+        {name:'Pesticides Herbicides',hs:'380892',cat:'Chemicals',duty:5,keywords:'pesticide herbicide insecticide chemical'},
+        {name:'Paints Coatings Varnish',hs:'320910',cat:'Chemicals',duty:10,keywords:'paint coating varnish lacquer'},
+        {name:'Plastic pellets PVC resin',hs:'390110',cat:'Chemicals',duty:6.5,keywords:'plastic pellets pvc polymer resin'},
+        {name:'Tires Rubber products',hs:'401110',cat:'Chemicals',duty:10,keywords:'tire tyre rubber product'},
+        {name:'Detergents Soap',hs:'340111',cat:'Chemicals',duty:10,keywords:'soap detergent cleaning washing'},
+        {name:'Cosmetics Skincare Perfume',hs:'330300',cat:'Chemicals',duty:15,keywords:'cosmetics perfume beauty skincare makeup'},
+        {name:'Toothpaste Dental products',hs:'330590',cat:'Chemicals',duty:10,keywords:'toothpaste dental oral hygiene'},
+        {name:'Wooden furniture',hs:'940361',cat:'Consumer Goods',duty:15,keywords:'furniture wooden table chair shelf'},
+        {name:'Mattresses Bedding',hs:'940401',cat:'Consumer Goods',duty:15,keywords:'mattress bed bedding pillow'},
+        {name:'Toys Games',hs:'950300',cat:'Consumer Goods',duty:5,keywords:'toy game children kids puzzle'},
+        {name:'Bicycles',hs:'871200',cat:'Consumer Goods',duty:15,keywords:'bicycle bike cycling'},
+        {name:'Cookware Kitchenware',hs:'732393',cat:'Consumer Goods',duty:15,keywords:'cookware kitchenware pot pan cooking'},
+        {name:'Ceramics Tableware',hs:'691110',cat:'Consumer Goods',duty:15,keywords:'tableware ceramics porcelain dishes plates'},
+        {name:'Hand tools',hs:'820320',cat:'Consumer Goods',duty:5,keywords:'tools hand pliers screwdriver wrench hammer'},
+        {name:'Steel pipes Metal tubes',hs:'730630',cat:'Consumer Goods',duty:10,keywords:'steel pipe tube metal iron'},
+        {name:'Aluminum profiles sheets',hs:'760611',cat:'Consumer Goods',duty:10,keywords:'aluminum aluminium profile sheet metal'},
+        {name:'Flat glass Window glass',hs:'700510',cat:'Consumer Goods',duty:15,keywords:'glass window flat sheet'},
+        {name:'Timber Lumber Wood',hs:'440710',cat:'Consumer Goods',duty:15,keywords:'timber lumber wood plank board'},
+        {name:'Medical devices',hs:'901819',cat:'Consumer Goods',duty:0,keywords:'medical device equipment hospital clinic'},
+        {name:'Pharmaceuticals Medicine',hs:'300490',cat:'Consumer Goods',duty:0,keywords:'medicine pharmaceutical drug tablet'},
+        {name:'Ceramic tiles',hs:'690721',cat:'Consumer Goods',duty:10,keywords:'tiles ceramic building floor wall'},
+        {name:'Paper Cardboard',hs:'480256',cat:'Consumer Goods',duty:15,keywords:'paper cardboard packaging printing'}
       ];
 
       const form = document.getElementById('calcForm');
@@ -1029,6 +1044,7 @@
       };
 
       let productSelected = false;
+      let selectedProduct = null;
       let lastResults = null;
 
       function setProgressStep(activeIndex) {
@@ -1087,14 +1103,15 @@
       function searchProducts(query) {
         const q = normalizeSearch(query);
         if (q.length < 2) return [];
-        return PRODUCT_DATABASE.filter(function (p) {
-          const haystack = (p.name + ' ' + p.keywords.join(' ') + ' ' + p.hs).toLowerCase();
+        return PRODUCTS.filter(function (p) {
+          const haystack = (p.name + ' ' + p.keywords + ' ' + p.hs).toLowerCase();
           return haystack.indexOf(q) !== -1;
         }).slice(0, 12);
       }
 
       function clearProductSelection() {
         productSelected = false;
+        selectedProduct = null;
         hsInput.value = '';
         hsInput.classList.remove('autofilled', 'error');
         categorySelect.value = '';
@@ -1104,13 +1121,14 @@
 
       function selectProduct(product) {
         productSelected = true;
+        selectedProduct = product;
         productSearch.value = product.name;
         hsInput.dataset.lastName = product.name;
         hsInput.value = product.hs;
         hsInput.classList.add('autofilled');
         hsInput.classList.remove('error');
         clearFieldError(productSearch, 'productSearch');
-        categorySelect.value = product.category;
+        categorySelect.value = CAT_TO_KEY[product.cat] || '';
         categorySelect.classList.add('autofilled');
         closeDropdown();
         updateProgressFromForm();
@@ -1128,7 +1146,7 @@
             btn.setAttribute('role', 'option');
             btn.innerHTML =
               '<span class="item-name">' + escapeHtml(p.name) + '</span>' +
-              '<span class="item-meta">HS ' + escapeHtml(p.hs) + ' · ' + escapeHtml(CATEGORY_LABELS[p.category]) + '</span>';
+              '<span class="item-meta">HS ' + escapeHtml(p.hs) + ' · ' + escapeHtml(p.cat) + ' · ' + p.duty + '% duty</span>';
             btn.addEventListener('click', function () { selectProduct(p); });
             productDropdown.appendChild(btn);
           });
@@ -1146,6 +1164,7 @@
         const lastName = hsInput.dataset.lastName || '';
         if (productSelected && normalizeSearch(q) !== normalizeSearch(lastName)) {
           productSelected = false;
+          selectedProduct = null;
           hsInput.classList.remove('autofilled');
           categorySelect.classList.remove('autofilled');
           hsInput.value = '';
@@ -1193,36 +1212,17 @@
 
       function formatPct(n) { return n.toFixed(1) + '%'; }
 
-      function getDutyRate(category, countryId) {
-        const base = BASE_DUTY[category] ?? 10;
-        const mod = DUTY_MODIFIER[countryId] ?? 0;
-        return Math.max(0, base + mod);
+      function calculateDuty(productDuty, countryId) {
+        const multiplier = DUTY_MULTIPLIER[countryId] ?? 1;
+        return productDuty * multiplier;
       }
 
-      const SPIRITS_DUTY_RATE = 25;
-
-      function isSpiritsAlcohol(hsCode, category) {
-        return category === 'food' && hsCode.startsWith('2208');
+      function isSpiritsAlcohol(hsCode) {
+        return hsCode.startsWith('2208');
       }
 
-      function hsCodeAdjustment(hsCode, category) {
-        if (isSpiritsAlcohol(hsCode, category)) return 0;
-        const chapter = parseInt(hsCode.slice(0, 2), 10);
-        if (isNaN(chapter)) return 0;
-        if (chapter >= 1 && chapter <= 24 && category === 'food') return -2;
-        if (chapter >= 84 && chapter <= 85 && category === 'electronics') return -1;
-        if (chapter >= 50 && chapter <= 63 && category === 'textiles') return 1;
-        return 0;
-      }
-
-      function computeForCountry(countryId, category, cargoValue, cargoWeight, hsCode) {
-        let dutyRate;
-        if (isSpiritsAlcohol(hsCode, category)) {
-          dutyRate = SPIRITS_DUTY_RATE;
-        } else {
-          dutyRate = getDutyRate(category, countryId) + hsCodeAdjustment(hsCode, category);
-          dutyRate = Math.max(0, Math.min(30, dutyRate));
-        }
+      function computeForCountry(countryId, productDuty, cargoValue, cargoWeight, hsCode) {
+        const dutyRate = calculateDuty(productDuty, countryId);
         const dutyAmount = cargoValue * (dutyRate / 100);
         const vatBase = cargoValue + dutyAmount;
         const vatRate = VAT_RATE[countryId];
@@ -1304,7 +1304,7 @@
           formatUSD(cargoValue) + ' · ' + cargoWeight.toLocaleString('en-US') + ' kg';
 
         const exciseNote = document.getElementById('exciseNote');
-        if (isSpiritsAlcohol(hsCode, category)) {
+        if (isSpiritsAlcohol(hsCode)) {
           exciseNote.classList.add('visible');
         } else {
           exciseNote.classList.remove('visible');
@@ -1352,8 +1352,10 @@
         const cargoValue = parseFloat(cargoValueInput.value);
         const cargoWeight = parseFloat(cargoWeightInput.value);
 
+        const productDuty = selectedProduct ? selectedProduct.duty : 0;
+
         const comparisons = COUNTRIES.map(function (c) {
-          return computeForCountry(c.id, category, cargoValue, cargoWeight, hsCode);
+          return computeForCountry(c.id, productDuty, cargoValue, cargoWeight, hsCode);
         });
         const rec = pickRecommendation(comparisons, category, cargoValue);
         renderResults(productName, hsCode, category, cargoValue, cargoWeight, comparisons, rec);
@@ -1370,6 +1372,7 @@
       document.getElementById('btnCalculateAgain').addEventListener('click', function () {
         form.reset();
         productSelected = false;
+        selectedProduct = null;
         lastResults = null;
         hsInput.classList.remove('autofilled', 'error');
         categorySelect.classList.remove('autofilled');
